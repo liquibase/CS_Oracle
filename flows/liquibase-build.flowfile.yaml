@@ -85,6 +85,15 @@ stages:
         command: update
         globalArgs: { reports-name: "${ENV}-deploy-report.html"}
 
+      # Create snapshot of successful deployment
+      - type: liquibase
+        command: snapshot
+        cmdArgs: {  snapshot-format: json, schemas: "${SCHEMAS}"}
+        globalArgs: { output-file: 's3://${BUCKET}/oracleSnapshots/${ENV}-snapshot.json' }
+        
+      - type: shell
+        command: echo 'Updated snapshot saved to s3://${BUCKET}/oracleSnapshots/${ENV}-snapshot.json'
+
 ## The endStage ALWAYS RUNS. 
 ## So put actions here which you desire to perform whether previous stages' actions succeed or fail.
 ## If you do not want any actions to ALWAYS RUN, simply delete the endStage from your flow file.
@@ -94,10 +103,4 @@ endStage:
     - type: liquibase
       command: history
       
-    - type: liquibase
-      command: snapshot
-      cmdArgs: {  snapshot-format: json, schemas: "${SCHEMAS}"}
-      globalArgs: { output-file: 's3://${BUCKET}/oracleSnapshots/${ENV}-snapshot.json' }
-        
-    - type: shell
-      command: echo 'Updated snapshot saved to s3://${BUCKET}/oracleSnapshots/${ENV}-snapshot.json'
+    
